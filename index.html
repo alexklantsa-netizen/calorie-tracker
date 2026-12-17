@@ -4,273 +4,636 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calorie Tracker</title>
-<meta name="description" content="A simple daily calorie tracker that uses the dishes from Kitchen Atlas.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6a57'/%3E%3Cpath d='M16 7c-5 0-8 4-8 9s3 9 8 9 8-4 8-9-3-9-8-9zm0 3v12' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="A friendly daily calorie tracker built on the dishes from Kitchen Atlas.">
+<meta name="theme-color" content="#0b6a57">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6a57'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fbe7b5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:#f2f5f0; --surface:#ffffff; --ink:#14231d; --muted:#5c7066; --line:#d9e2dc;
-  --accent:#0b6a57; --accent-ink:#fff; --accent-soft:#dcefe7; --over:#c0392b; --shadow:0 1px 3px rgba(20,35,29,.08);
-  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bg:#f2f5f0; --bg2:#e4eee7; --surface:#ffffff; --surface2:#f7faf6; --ink:#14231d; --muted:#566a60; --line:#d8e0d6;
+  --accent:#0b6a57; --accent2:#12896f; --accent-ink:#ffffff; --accent-soft:#dcefe7;
+  --warm:#fbe7b5; --warm-ink:#5c3d00; --over:#d8452f; --over-soft:#fde4df;
+  --m-b:#e0a21f; --m-l:#2f9a78; --m-d:#5b6fc4; --m-s:#d9715a;
+  --hero1:#0b6a57; --hero2:#14a085; --hero-ink:#ffffff;
+  --shadow:0 1px 2px rgba(20,35,29,.06), 0 8px 24px rgba(20,35,29,.07);
+  --shadow-lg:0 2px 4px rgba(20,35,29,.08), 0 18px 44px rgba(20,35,29,.16);
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#0e1613; --surface:#16211c; --ink:#e8f0ec; --muted:#94a99e; --line:#26352e; --accent:#4fc6a3; --accent-ink:#06231a; --accent-soft:#19382e; --over:#ff7b6b; }
+  :root:not([data-theme="light"]) {
+    --bg:#0c1411; --bg2:#12201a; --surface:#15211c; --surface2:#1a2923; --ink:#e8f0ec; --muted:#97aba0; --line:#26352e;
+    --accent:#4fc6a3; --accent2:#7ddcbe; --accent-ink:#06231a; --accent-soft:#19382e;
+    --warm:#4a3a12; --warm-ink:#f6d98a; --over:#ff7b6b; --over-soft:#42211d;
+    --m-b:#f0b445; --m-l:#54c79e; --m-d:#8d9cf0; --m-s:#f08e78;
+    --hero1:#0f3a30; --hero2:#1b6b57; --hero-ink:#f1faf6;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.5), 0 18px 44px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0c1411; --bg2:#12201a; --surface:#15211c; --surface2:#1a2923; --ink:#e8f0ec; --muted:#97aba0; --line:#26352e;
+  --accent:#4fc6a3; --accent2:#7ddcbe; --accent-ink:#06231a; --accent-soft:#19382e;
+  --warm:#4a3a12; --warm-ink:#f6d98a; --over:#ff7b6b; --over-soft:#42211d;
+  --m-b:#f0b445; --m-l:#54c79e; --m-d:#8d9cf0; --m-s:#f08e78;
+  --hero1:#0f3a30; --hero2:#1b6b57; --hero-ink:#f1faf6;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.5), 0 18px 44px rgba(0,0,0,.55);
+  color-scheme:dark;
 }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 var(--body); }
+html { -webkit-text-size-adjust:100%; }
+body {
+  margin:0; color:var(--ink); font:16px/1.5 var(--body); -webkit-font-smoothing:antialiased; min-height:100vh;
+  background:
+    radial-gradient(900px 420px at 85% -80px, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(700px 380px at -10% 0, color-mix(in srgb, var(--warm) 55%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+}
 button, input, select { font:inherit; color:inherit; }
 button { cursor:pointer; }
+svg.i { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-.wrap { max-width:760px; margin:0 auto; padding:16px 16px 80px; }
-header.top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0 16px; flex-wrap:wrap; }
-h1 { font-size:1.35rem; margin:0; }
-.atlas-link { color:var(--accent); font-weight:600; text-decoration:none; border:1px solid var(--accent); border-radius:999px; padding:6px 14px; font-size:.9rem; }
-.atlas-link:hover { background:var(--accent); color:var(--accent-ink); }
-.card { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:16px; margin-bottom:16px; }
-.datebar { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:16px; }
-.datebar button { width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--surface); font-size:1.1rem; }
-.datebar button:hover { border-color:var(--accent); }
-.datebar .d { min-width:11em; text-align:center; font-weight:600; background:none; border:0; width:auto; border-radius:8px; padding:4px 8px; }
-.summary { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
-.ring { position:relative; width:130px; height:130px; flex:none; }
-.ring svg { transform:rotate(-90deg); }
-.ring .mid { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; }
-.ring .big { font-size:1.6rem; font-weight:700; font-variant-numeric:tabular-nums; }
-.ring .sm { font-size:.75rem; color:var(--muted); }
-.stats { flex:1; min-width:200px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
-.stat b { display:block; font-size:1.15rem; font-variant-numeric:tabular-nums; }
-.stat span { font-size:.78rem; color:var(--muted); }
-.stat.over b { color:var(--over); }
-.goalrow { margin-top:12px; font-size:.9rem; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-.goalrow input { width:90px; }
-input[type=text], input[type=number], input[type=search], select { border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:8px 10px; min-height:40px; }
-input:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-soft); }
-.meal h2 { font-size:1.05rem; margin:0; display:flex; justify-content:space-between; align-items:center; }
-.meal h2 .tot { font-weight:500; color:var(--muted); font-size:.9rem; font-variant-numeric:tabular-nums; }
-.entries { list-style:none; margin:8px 0; padding:0; }
-.entries li { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
-.entries li:first-child { border-top:0; }
-.entries .name { flex:1; min-width:0; }
-.entries .name a { color:inherit; text-decoration:underline; text-decoration-color:var(--accent); text-underline-offset:3px; }
-.entries .name small { display:block; color:var(--muted); font-size:.8rem; }
-.entries .kc { font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap; }
-.x { border:0; background:transparent; color:var(--muted); width:32px; height:32px; border-radius:50%; font-size:1.1rem; }
-.x:hover { background:var(--accent-soft); color:var(--ink); }
-.empty { color:var(--muted); font-size:.9rem; padding:6px 0; }
-.add { border:1px dashed var(--accent); color:var(--accent); background:transparent; border-radius:999px; padding:6px 16px; font-weight:600; }
-.add:hover { background:var(--accent); color:var(--accent-ink); }
-.week { display:flex; align-items:flex-end; gap:8px; height:120px; margin-top:8px; }
-.week .col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:.72rem; color:var(--muted); gap:4px; }
-.week .bar { width:100%; max-width:36px; background:var(--accent); border-radius:6px 6px 0 0; min-height:2px; }
-.week .bar.over { background:var(--over); }
-.week .col.today { color:var(--ink); font-weight:700; }
-.week button.col { background:none; border:0; padding:0; }
-h3 { margin:0; font-size:1rem; }
-.foot { text-align:center; color:var(--muted); font-size:.82rem; margin-top:24px; }
-.foot a { color:var(--accent); }
-.linkbtn { border:0; background:none; color:var(--accent); text-decoration:underline; text-underline-offset:3px; padding:4px; font-weight:600; }
+h1,h2,h3 { font-family:var(--display); margin:0; letter-spacing:-.01em; }
+.wrap { max-width:1080px; margin:0 auto; padding:0 20px 90px; }
 
-/* dialog */
-dialog { border:0; border-radius:20px; padding:0; width:min(560px,94vw); max-height:88vh; background:var(--bg); color:var(--ink); box-shadow:0 20px 60px rgba(0,0,0,.35); }
-dialog::backdrop { background:rgba(0,0,0,.5); }
-.dh { display:flex; justify-content:space-between; align-items:center; padding:14px 16px 0; }
-.dh h2 { margin:0; font-size:1.1rem; }
-.db { padding:12px 16px 16px; }
-.tabs { display:flex; gap:6px; margin-bottom:12px; }
-.tabs button { flex:1; border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:8px; font-weight:600; }
-.tabs button[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
-.results { list-style:none; margin:10px 0 0; padding:0; max-height:42vh; overflow:auto; }
-.results li { display:flex; align-items:center; gap:10px; padding:8px 6px; border-top:1px solid var(--line); }
-.results li:hover { background:var(--accent-soft); }
-.results .n { flex:1; min-width:0; }
-.results small { color:var(--muted); display:block; }
-.results .kc { font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.btn { border:0; background:var(--accent); color:var(--accent-ink); border-radius:999px; padding:8px 18px; font-weight:600; }
-.btn.small { padding:5px 14px; }
-.btn:disabled { opacity:.5; cursor:default; }
-.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-.row > * { flex:1; min-width:110px; }
-.row .fixed { flex:none; }
-.status { color:var(--muted); font-size:.85rem; margin:8px 0 0; }
-.servrow { display:flex; align-items:center; gap:8px; margin-top:6px; }
-.servrow input { width:70px; }
-@media (max-width:520px) { .stats { grid-template-columns:repeat(3,1fr); } .ring { margin:0 auto; } }
+/* ---------- header ---------- */
+.top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 0 18px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:12px; }
+.brand svg { width:44px; height:44px; border-radius:12px; box-shadow:var(--shadow); }
+.brand h1 { font-size:1.55rem; line-height:1.1; }
+.brand p { margin:2px 0 0; color:var(--muted); font-size:.88rem; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; }
+.tbtn { display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); font-weight:600; font-size:.92rem; text-decoration:none; color:var(--ink); transition:border-color .16s, transform .12s, background-color .16s; }
+.tbtn:hover { border-color:var(--accent); }
+.tbtn:active { transform:scale(.96); }
+.tbtn.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
+/* ---------- layout ---------- */
+.layout { display:grid; grid-template-columns:minmax(0,390px) minmax(0,1fr); gap:22px; align-items:start; }
+.side { position:sticky; top:16px; display:grid; gap:18px; }
+.main { display:grid; gap:16px; }
+@media (max-width:900px) {
+  .layout { grid-template-columns:1fr; }
+  .side { position:static; display:contents; }
+  .hero { order:1; } .main { order:2; } .weekcard { order:3; }
+  .layout { display:flex; flex-direction:column; }
+}
+
+/* ---------- hero ---------- */
+.hero { position:relative; overflow:hidden; border-radius:28px; padding:22px 22px 20px; color:var(--hero-ink);
+  background:radial-gradient(520px 300px at 100% 0, rgba(255,255,255,.18), transparent 60%), linear-gradient(140deg, var(--hero1), var(--hero2)); box-shadow:var(--shadow-lg); }
+.hero::after { content:""; position:absolute; width:260px; height:260px; border-radius:50%; right:-90px; bottom:-120px; border:34px solid rgba(255,255,255,.07); pointer-events:none; }
+.hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.hello { margin:0; font-size:.85rem; opacity:.85; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+.dlong { font-size:1.45rem; line-height:1.2; margin-top:2px; }
+.datenav { display:flex; align-items:center; gap:4px; background:rgba(255,255,255,.14); border-radius:999px; padding:3px; flex:none; }
+.datenav button { border:0; background:transparent; color:inherit; height:34px; min-width:34px; border-radius:999px; display:grid; place-items:center; padding:0 8px; font-weight:600; font-size:.85rem; }
+.datenav button:hover { background:rgba(255,255,255,.2); }
+.datenav button[hidden] { display:none; }
+.datenav input { position:absolute; opacity:0; pointer-events:none; width:1px; height:1px; }
+.hero-main { display:flex; align-items:center; gap:18px; margin-top:16px; }
+.ring { position:relative; width:176px; height:176px; flex:none; }
+.ring svg { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+.ring .track { fill:none; stroke:rgba(255,255,255,.16); stroke-width:14; }
+.ring .arc { fill:none; stroke:url(#gOk); stroke-width:14; stroke-linecap:round; transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1); filter:drop-shadow(0 0 6px rgba(251,231,181,.35)); }
+.hero.over .arc { stroke:url(#gOver); filter:drop-shadow(0 0 6px rgba(255,138,117,.45)); }
+.ring .mid { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1.05; }
+.ring .big { font-family:var(--display); font-size:2.7rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.ring .lbl { font-size:.8rem; opacity:.85; margin-top:4px; font-weight:600; }
+.tiles { flex:1; display:grid; gap:8px; min-width:0; }
+.tile { background:rgba(255,255,255,.13); border-radius:14px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; border:0; color:inherit; text-align:left; width:100%; }
+.tile span { font-size:.8rem; opacity:.85; font-weight:600; }
+.tile b { font-family:var(--display); font-size:1.15rem; font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:6px; }
+button.tile:hover { background:rgba(255,255,255,.22); }
+.tile svg.i { width:15px; height:15px; opacity:.8; }
+.msg { margin:14px 0 0; font-size:.95rem; font-weight:500; min-height:1.5em; }
+.split { margin-top:10px; }
+.splitbar { display:flex; height:10px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,.16); gap:2px; }
+.splitbar i { display:block; height:100%; transition:flex-grow .6s cubic-bezier(.2,.8,.2,1); min-width:0; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:.78rem; opacity:.92; }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+.legend i { width:9px; height:9px; border-radius:50%; display:inline-block; }
+.hero .m-b { background:#f6c54e; } .hero .m-l { background:#6fe0b7; } .hero .m-d { background:#a3b1ff; } .hero .m-s { background:#ff9d86; }
+
+/* ---------- cards ---------- */
+.card { background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); padding:18px; }
+.meal { position:relative; padding:16px 18px 16px; }
+.meal-head { display:flex; align-items:center; gap:12px; }
+.m-ic { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; flex:none; color:var(--c); background:color-mix(in srgb, var(--c) 16%, transparent); }
+.meal-head h2 { font-size:1.15rem; }
+.meal-head .sugg { font-size:.8rem; color:var(--muted); }
+.meal-head .grow { flex:1; min-width:0; }
+.meal-head .sum { text-align:right; font-family:var(--display); font-weight:700; font-size:1.2rem; font-variant-numeric:tabular-nums; line-height:1.1; }
+.meal-head .sum small { display:block; font-family:var(--body); font-weight:500; font-size:.74rem; color:var(--muted); }
+.mbar { height:6px; border-radius:999px; background:color-mix(in srgb, var(--c) 14%, transparent); margin:12px 0 4px; overflow:hidden; }
+.mbar i { display:block; height:100%; background:var(--c); border-radius:999px; transition:width .6s cubic-bezier(.2,.8,.2,1); }
+.mbar.over i { background:var(--over); }
+.entries { list-style:none; margin:6px 0 0; padding:0; }
+.entry { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+.entry:first-child { border-top:0; }
+.entry.new { animation:pop .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes pop { from { opacity:0; transform:translateY(10px) scale(.98); background:var(--accent-soft); } to { opacity:1; transform:none; } }
+.thumb { position:relative; width:54px; height:54px; border-radius:50%; overflow:hidden; background:color-mix(in srgb, var(--c, var(--accent)) 12%, var(--surface2)); flex:none; display:grid; place-items:center; color:var(--muted); box-shadow:inset 0 0 0 1px var(--line); }
+.thumb svg:not(.i) { position:absolute; width:190%; left:50%; top:50%; transform:translate(-50%,-52%); height:auto; max-width:none; }
+.thumb svg.i { width:24px; height:24px; opacity:.7; }
+.e-main { flex:1; min-width:0; }
+.e-name { font-weight:600; line-height:1.25; color:var(--ink); text-decoration:none; display:block; overflow:hidden; text-overflow:ellipsis; }
+a.e-name:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+.e-sub { display:flex; align-items:center; gap:8px; margin-top:3px; color:var(--muted); font-size:.82rem; }
+.stepper { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; background:var(--surface2); }
+.stepper button { width:26px; height:26px; border:0; background:transparent; border-radius:50%; display:grid; place-items:center; color:var(--ink); padding:0; }
+.stepper button:hover { background:var(--accent-soft); }
+.stepper button svg.i { width:14px; height:14px; }
+.stepper output { min-width:3.2em; text-align:center; font-size:.8rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+.e-kcal { text-align:right; line-height:1.1; }
+.e-kcal b { font-family:var(--display); font-size:1.1rem; font-variant-numeric:tabular-nums; }
+.e-kcal span { display:block; font-size:.72rem; color:var(--muted); }
+.icon-btn { border:0; background:transparent; color:var(--muted); width:34px; height:34px; border-radius:50%; display:grid; place-items:center; flex:none; transition:background-color .16s, color .16s; }
+.icon-btn:hover { background:var(--over-soft); color:var(--over); }
+.empty { display:flex; align-items:center; gap:12px; padding:10px 0 4px; color:var(--muted); font-size:.92rem; }
+.empty .linkbtn { margin-left:auto; }
+.addrow { display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap; }
+.add { display:inline-flex; align-items:center; gap:8px; border:1.5px dashed color-mix(in srgb, var(--c) 70%, transparent); color:var(--c); background:transparent; border-radius:999px; height:40px; padding:0 18px 0 12px; font-weight:700; transition:background-color .16s, color .16s, transform .12s; }
+.add:hover { background:var(--c); color:#fff; border-style:solid; }
+.add:active { transform:scale(.96); }
+.linkbtn { border:0; background:none; color:var(--accent); font-weight:600; padding:4px; text-decoration:underline; text-underline-offset:3px; font-size:.88rem; }
+
+/* ---------- week ---------- */
+.weekcard h3 { font-size:1.1rem; }
+.weekhead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.weekhead p { margin:0; color:var(--muted); font-size:.85rem; }
+.chart { position:relative; display:grid; grid-template-columns:repeat(7,1fr); height:178px; margin-top:12px; }
+.goal-line { position:absolute; left:0; right:0; border-top:1.5px dashed color-mix(in srgb, var(--muted) 60%, transparent); pointer-events:none; }
+.goal-line span { position:absolute; left:0; top:-19px; font-size:.7rem; color:var(--muted); background:var(--surface); padding:0 4px; }
+.col { display:flex; flex-direction:column; border:0; background:transparent; padding:0; color:var(--muted); font-size:.74rem; font-weight:600; border-radius:10px; }
+.col:hover { background:var(--accent-soft); }
+.col .plot { position:relative; flex:1; }
+.col .bar { position:absolute; left:50%; bottom:0; width:56%; max-width:34px; transform:translateX(-50%); border-radius:9px 9px 3px 3px; background:linear-gradient(180deg, var(--accent2), var(--accent)); min-height:4px; transition:height .6s cubic-bezier(.2,.8,.2,1); }
+.col .bar.zero { background:var(--line); }
+.col .bar.over { background:linear-gradient(180deg, #ff9d86, var(--over)); }
+.col .bar em { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); font-style:normal; font-size:.68rem; padding-bottom:3px; color:var(--muted); white-space:nowrap; }
+.col .dl { height:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; }
+.col.sel { color:var(--ink); }
+.col.sel .dl b { background:var(--accent); color:var(--accent-ink); border-radius:999px; padding:0 7px; }
+.col .dl b { font-weight:700; font-size:.72rem; }
+.weekstats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.wstat { background:var(--surface2); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
+.wstat b { font-family:var(--display); font-size:1.25rem; display:flex; align-items:center; gap:6px; }
+.wstat b svg.i { color:var(--m-s); }
+.wstat span { font-size:.78rem; color:var(--muted); }
+
+.foot { text-align:center; color:var(--muted); font-size:.84rem; margin-top:30px; line-height:1.8; }
+.foot a { color:var(--accent); font-weight:600; }
+
+/* ---------- mini bar (mobile) ---------- */
+.minibar { position:fixed; left:12px; right:12px; top:10px; z-index:20; display:none; align-items:center; gap:12px; padding:10px 14px; border-radius:18px; color:var(--hero-ink); background:linear-gradient(140deg, var(--hero1), var(--hero2)); box-shadow:var(--shadow-lg); transform:translateY(-130%); transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+.minibar.show { transform:none; }
+.minibar .t { flex:1; min-width:0; line-height:1.2; }
+.minibar b { font-family:var(--display); font-size:1.15rem; }
+.minibar small { display:block; opacity:.85; font-size:.76rem; }
+.minibar .pbar { height:5px; border-radius:99px; background:rgba(255,255,255,.2); margin-top:6px; overflow:hidden; }
+.minibar .pbar i { display:block; height:100%; background:var(--warm); border-radius:99px; transition:width .5s; }
+.minibar.over .pbar i { background:#ff9d86; }
+.minibar button { border:0; background:#fff; color:var(--accent); font-weight:700; border-radius:999px; height:38px; padding:0 16px; flex:none; }
+@media (max-width:900px) { .minibar { display:flex; } }
+
+/* ---------- dialogs ---------- */
+dialog { border:0; padding:0; color:var(--ink); background:var(--bg); box-shadow:var(--shadow-lg); }
+dialog::backdrop { background:rgba(6,16,12,.55); backdrop-filter:blur(3px); }
+dialog[open] { animation:rise .3s cubic-bezier(.2,.8,.2,1); }
+dialog[open]::backdrop { animation:fade .25s ease; }
+@keyframes rise { from { opacity:0; transform:translateY(24px) scale(.98); } to { opacity:1; transform:none; } }
+@keyframes fade { from { opacity:0; } }
+.sheet { width:min(780px,calc(100vw - 32px)); max-width:none; max-height:min(88vh,860px); border-radius:26px; }
+.sheet[open] { display:flex; flex-direction:column; }
+.sheet-head { padding:18px 20px 12px; border-bottom:1px solid var(--line); background:var(--surface); }
+.sheet-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.sheet-top h2 { font-size:1.3rem; }
+.sheet-top h2 span { color:var(--c); }
+.tabs { display:flex; gap:4px; background:var(--surface2); border:1px solid var(--line); border-radius:999px; padding:3px; margin-top:12px; }
+.tabs button { flex:1; border:0; background:transparent; border-radius:999px; height:36px; font-weight:600; font-size:.9rem; color:var(--muted); transition:background-color .16s, color .16s; }
+.tabs button[aria-selected="true"] { background:var(--accent); color:var(--accent-ink); }
+.sheet-body { overflow:auto; padding:16px 20px 22px; flex:1; overscroll-behavior:contain; }
+.searchbox { position:relative; }
+.searchbox svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); }
+.searchbox input { width:100%; height:48px; border-radius:14px; border:1.5px solid var(--line); background:var(--surface); padding:0 14px 0 44px; font-size:1rem; }
+input:focus, select:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 4px var(--accent-soft); }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center; }
+.chip { border:1px solid var(--line); background:var(--surface); border-radius:999px; height:34px; padding:0 14px; font-weight:600; font-size:.85rem; transition:background-color .16s, border-color .16s, color .16s; }
+.chip:hover { border-color:var(--accent); }
+.chip[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.sep { width:1px; height:22px; background:var(--line); margin:0 2px; }
+.ctlrow { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; flex-wrap:wrap; }
+.ctlrow label { font-size:.88rem; color:var(--muted); font-weight:600; display:inline-flex; align-items:center; gap:8px; }
+select { border:1px solid var(--line); background:var(--surface); border-radius:10px; height:36px; padding:0 10px; }
+.stat-line { color:var(--muted); font-size:.85rem; margin:12px 0 10px; }
+.dishes { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+.dish button { width:100%; text-align:left; border:1px solid var(--line); background:var(--surface); border-radius:18px; padding:0; overflow:hidden; display:block; transition:transform .15s, box-shadow .15s, border-color .15s; }
+.dish button:hover { transform:translateY(-3px); border-color:var(--accent); box-shadow:var(--shadow); }
+.dish button:active { transform:scale(.97); }
+.dish-art { display:block; background:color-mix(in srgb, var(--accent) 10%, var(--surface2)); aspect-ratio:240/150; }
+.dish-art svg { display:block; width:100%; height:100%; }
+.dish-info { display:block; padding:10px 12px 0; }
+.dish-info b { display:block; font-size:.95rem; line-height:1.25; }
+.dish-info small { color:var(--muted); font-size:.78rem; }
+.dish-foot { display:flex; justify-content:space-between; align-items:center; padding:8px 12px 12px; }
+.kpill { background:var(--warm); color:var(--warm-ink); font-weight:700; font-size:.78rem; padding:3px 10px; border-radius:999px; font-variant-numeric:tabular-nums; }
+.plus { width:30px; height:30px; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; }
+.plus svg.i { width:16px; height:16px; stroke-width:2.6; }
+.more { display:block; margin:14px auto 0; }
+.rlist { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.rlist button { width:100%; display:flex; align-items:center; gap:12px; text-align:left; border:1px solid var(--line); background:var(--surface); border-radius:16px; padding:8px 12px 8px 8px; transition:border-color .15s, transform .12s; }
+.rlist button:hover { border-color:var(--accent); }
+.rlist button:active { transform:scale(.98); }
+.rlist .rn { flex:1; min-width:0; font-weight:600; line-height:1.25; }
+.rlist .rn small { display:block; color:var(--muted); font-weight:500; font-size:.78rem; }
+.nores { text-align:center; color:var(--muted); padding:28px 8px; }
+.form { display:grid; gap:12px; }
+.field { display:grid; gap:6px; }
+.field label { font-size:.85rem; font-weight:600; color:var(--muted); }
+.field input { height:48px; border-radius:14px; border:1.5px solid var(--line); background:var(--surface); padding:0 14px; font-size:1rem; width:100%; }
+.btn { border:0; background:var(--accent); color:var(--accent-ink); border-radius:14px; height:48px; padding:0 22px; font-weight:700; font-size:1rem; transition:transform .12s, filter .15s; }
+.btn:hover { filter:brightness(1.08); }
+.btn:active { transform:scale(.97); }
+.quick { display:flex; flex-wrap:wrap; gap:8px; }
+.quick h4 { width:100%; margin:6px 0 0; font-size:.85rem; color:var(--muted); font-weight:600; }
+.small-dlg { width:min(420px,calc(100vw - 32px)); max-width:none; border-radius:24px; padding:22px; background:var(--surface); }
+.small-dlg h2 { font-size:1.25rem; margin-bottom:4px; }
+.small-dlg p { margin:0 0 14px; color:var(--muted); font-size:.92rem; }
+.presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.btnrow { display:flex; gap:10px; margin-top:6px; }
+.btnrow .btn { flex:1; }
+.btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+@media (max-width:640px) {
+  .sheet { width:100%; max-height:92vh; margin:auto 0 0; border-radius:26px 26px 0 0; }
+  .dishes { grid-template-columns:repeat(2,1fr); gap:10px; }
+  .dish-info b { font-size:.88rem; }
+}
+
+/* ---------- toast ---------- */
+.toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,30px); opacity:0; pointer-events:none; z-index:50; background:var(--ink); color:var(--bg); border-radius:14px; padding:10px 10px 10px 16px; display:flex; align-items:center; gap:12px; font-weight:500; font-size:.92rem; box-shadow:var(--shadow-lg); max-width:calc(100vw - 24px); transition:transform .3s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+.toast.show { transform:translate(-50%,0); opacity:1; pointer-events:auto; }
+.toast button { border:0; background:rgba(255,255,255,.16); color:inherit; border-radius:10px; height:32px; padding:0 12px; font-weight:700; }
+@media (max-width:520px) {
+  .wrap { padding:0 14px 90px; }
+  .hero { padding:18px 16px 16px; border-radius:24px; }
+  .hero-main { flex-direction:column; align-items:stretch; }
+  .ring { margin:0 auto; }
+  .brand h1 { font-size:1.35rem; }
+  .tbtn .lbl { display:none; }
+  .tbtn { padding:0 12px; }
+  .hero-top { flex-direction:column; }
+  .meal { padding:14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; }
+}
 </style>
 </head>
 <body>
+<div class="minibar" id="minibar" aria-hidden="true">
+  <div class="t"><b id="mbNum">0 kcal left</b><small id="mbSub">of 2000 kcal</small><div class="pbar"><i id="mbBar" style="width:0"></i></div></div>
+  <button type="button" id="mbAdd" tabindex="-1">+ Add</button>
+</div>
+
 <div class="wrap">
   <header class="top">
-    <h1>Calorie Tracker</h1>
-    <a class="atlas-link" id="atlasLink" href="https://alexklantsa-netizen.github.io/kitchen-atlas/" target="_blank" rel="noopener">Open Kitchen Atlas ↗</a>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--accent)"/><circle cx="32" cy="32" r="19" fill="none" stroke="var(--accent-ink)" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="var(--warm)"/></svg>
+      <div><h1>Calorie Tracker</h1><p>Built on Kitchen Atlas recipes</p></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="tbtn" id="theme" aria-label="Theme: auto"><span id="themeIcon"></span><span class="lbl" id="themeLbl">Auto</span></button>
+      <a class="tbtn" id="atlasLink" href="https://alexklantsa-netizen.github.io/kitchen-atlas/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l3 5-8 11L4 9z"/><path d="M4 9h16M9.5 4 8 9l4 11 4-11-1.500-5"/></svg><span class="lbl">Kitchen Atlas</span></a>
+    </div>
   </header>
 
-  <div class="datebar">
-    <button id="prev" aria-label="Previous day">‹</button>
-    <input class="d" id="date" type="date" aria-label="Date">
-    <button id="next" aria-label="Next day">›</button>
+  <div class="layout">
+    <aside class="side">
+      <section class="hero" id="hero" aria-label="Daily summary">
+        <div class="hero-top">
+          <div><p class="hello" id="hello"></p><h2 class="dlong" id="dlong"></h2></div>
+          <div class="datenav">
+            <button type="button" id="prev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+            <button type="button" id="todayBtn" hidden>Today</button>
+            <button type="button" id="pick" aria-label="Pick a date"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+            <input type="date" id="date" aria-label="Date" tabindex="-1">
+            <button type="button" id="next" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="hero-main">
+          <div class="ring">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="gOk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7b5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+                <linearGradient id="gOver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff6b57"/></linearGradient>
+              </defs>
+              <circle class="track" cx="100" cy="100" r="84"/>
+              <circle class="arc" id="arc" cx="100" cy="100" r="84" stroke-dasharray="527.79" stroke-dashoffset="527.79"/>
+            </svg>
+            <div class="mid"><span class="big" id="leftBig">0</span><span class="lbl" id="leftLbl">kcal left</span></div>
+          </div>
+          <div class="tiles">
+            <button type="button" class="tile" id="goalBtn" aria-label="Change daily goal"><span>Goal</span><b><span id="tGoal" style="opacity:1;font-size:inherit">2000</span><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></b></button>
+            <div class="tile"><span>Eaten</span><b id="tEaten">0</b></div>
+            <div class="tile"><span>Meals logged</span><b id="tCount">0</b></div>
+          </div>
+        </div>
+        <p class="msg" id="msg"></p>
+        <div class="split">
+          <div class="splitbar" id="splitbar" role="img" aria-label="Calories by meal"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </section>
+
+      <section class="card weekcard" id="weekcard" aria-label="Last 7 days">
+        <div class="weekhead"><h3>Last 7 days</h3><p id="avg"></p></div>
+        <div class="chart" id="chart"></div>
+        <div class="weekstats">
+          <div class="wstat"><b id="wAvg">–</b><span>Average per logged day</span></div>
+          <div class="wstat"><b><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span id="wStreak" style="font-size:inherit;color:inherit">0</span></b><span>Day streak</span></div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main" id="meals"></main>
   </div>
 
-  <section class="card" aria-label="Daily summary">
-    <div class="summary">
-      <div class="ring">
-        <svg width="130" height="130" viewBox="0 0 130 130" aria-hidden="true">
-          <circle cx="65" cy="65" r="56" fill="none" stroke="var(--line)" stroke-width="12"/>
-          <circle id="arc" cx="65" cy="65" r="56" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" style="transition:stroke-dashoffset .5s"/>
-        </svg>
-        <div class="mid"><span class="big" id="eatenBig">0</span><span class="sm">kcal eaten</span></div>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="sGoal">2000</b><span>Goal</span></div>
-        <div class="stat"><b id="sEaten">0</b><span>Eaten</span></div>
-        <div class="stat" id="sLeftBox"><b id="sLeft">2000</b><span id="sLeftLbl">Left</span></div>
-      </div>
-    </div>
-    <div class="goalrow">
-      <label for="goal">Daily goal (kcal)</label>
-      <input type="number" id="goal" min="500" max="10000" step="50">
-    </div>
-  </section>
-
-  <div id="meals"></div>
-
-  <section class="card" aria-label="Last 7 days">
-    <h3>Last 7 days</h3>
-    <div class="week" id="week"></div>
-    <p class="status" id="avg"></p>
-  </section>
-
   <p class="foot">
-    Recipes and calories come from <a href="https://alexklantsa-netizen.github.io/kitchen-atlas/" target="_blank" rel="noopener">Kitchen Atlas</a>. Calories are estimates, not exact. Your log is saved only in this browser.<br>
+    Recipes and calories come from <a href="https://alexklantsa-netizen.github.io/kitchen-atlas/" target="_blank" rel="noopener">Kitchen Atlas</a>. Calories are estimates, not exact figures.<br>
+    Your log is saved only in this browser.
     <button class="linkbtn" id="export">Export log</button> · <button class="linkbtn" id="clear">Clear all data</button>
   </p>
 </div>
 
-<dialog id="dlg" aria-labelledby="dlgTitle">
-  <div class="dh"><h2 id="dlgTitle">Add food</h2><button class="x" id="dclose" aria-label="Close">✕</button></div>
-  <div class="db">
-    <div class="tabs">
-      <button type="button" id="tabA" aria-pressed="true">Kitchen Atlas dishes</button>
-      <button type="button" id="tabC" aria-pressed="false">Custom food</button>
+<!-- add food -->
+<dialog class="sheet" id="dlg" aria-labelledby="dlgTitle">
+  <div class="sheet-head">
+    <div class="sheet-top">
+      <h2 id="dlgTitle">Add to <span id="dlgMeal">breakfast</span></h2>
+      <button type="button" class="icon-btn" id="dclose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <div id="paneA">
-      <input type="search" id="q" placeholder="Search 400+ dishes, e.g. borscht, pasta, fish" style="width:100%" autocomplete="off">
-      <div class="servrow"><label for="serv">Servings</label><input type="number" id="serv" min="0.25" max="20" step="0.25" value="1"></div>
-      <p class="status" id="aStatus"></p>
-      <ul class="results" id="results"></ul>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabD" aria-selected="true">Dishes</button>
+      <button type="button" role="tab" id="tabR" aria-selected="false">Recent</button>
+      <button type="button" role="tab" id="tabC" aria-selected="false">Custom</button>
     </div>
-    <form id="paneC" hidden>
-      <div class="row">
-        <input type="text" id="cName" placeholder="Food name (e.g. Apple)" required maxlength="60">
+  </div>
+  <div class="sheet-body">
+    <div id="paneD">
+      <div class="searchbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg><input type="search" id="q" placeholder="Search fish, chicken, borscht…" autocomplete="off" aria-label="Search dishes"></div>
+      <div class="filters" id="filters"></div>
+      <div class="ctlrow">
+        <label>Servings <span class="stepper" id="servStep"><button type="button" data-st="-" aria-label="Fewer servings"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="servOut">1</output><button type="button" data-st="+" aria-label="More servings"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span></label>
+        <label>Sort <select id="sort"><option value="rel">Best match</option><option value="lo">Lowest calories</option><option value="hi">Highest calories</option></select></label>
       </div>
-      <div class="row" style="margin-top:8px">
-        <input type="number" id="cKcal" placeholder="Calories (kcal)" min="1" max="10000" required>
-        <button class="btn fixed" type="submit">Add</button>
-      </div>
-    </form>
+      <p class="stat-line" id="aStatus"></p>
+      <ul class="dishes" id="dishes"></ul>
+      <button type="button" class="chip more" id="more" hidden>Show more dishes</button>
+    </div>
+    <div id="paneR" hidden><ul class="rlist" id="rlist"></ul></div>
+    <div id="paneC" hidden>
+      <form class="form" id="cForm">
+        <div class="field"><label for="cName">Food name</label><input type="text" id="cName" placeholder="e.g. Banana" maxlength="60" required autocomplete="off"></div>
+        <div class="field"><label for="cKcal">Calories (kcal)</label><input type="number" id="cKcal" placeholder="e.g. 105" min="1" max="10000" inputmode="numeric" required></div>
+        <button class="btn" type="submit">Add to log</button>
+      </form>
+      <div class="quick" id="quick"><h4>Quick add</h4></div>
+    </div>
   </div>
 </dialog>
 
+<!-- goal -->
+<dialog class="small-dlg" id="goalDlg" aria-labelledby="goalTitle">
+  <h2 id="goalTitle">Daily goal</h2>
+  <p>How many calories do you want to eat per day?</p>
+  <div class="presets" id="presets"></div>
+  <form class="form" id="goalForm" method="dialog">
+    <div class="field"><label for="goalIn">Calories (kcal)</label><input type="number" id="goalIn" min="500" max="10000" step="50" inputmode="numeric" required></div>
+    <div class="btnrow"><button type="button" class="btn ghost" id="goalCancel">Cancel</button><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
+
+<script src="https://alexklantsa-netizen.github.io/kitchen-atlas/art.js" async onerror="void 0"></script>
 <script>
 (function () {
   'use strict';
   var ATLAS = 'https://alexklantsa-netizen.github.io/kitchen-atlas/';
-  var KEY = 'calorie-tracker-v1';
+  var KEY = 'calorie-tracker-v1', RKEY = 'ct-recipes-v1', TKEY = 'ct-theme';
+  var I = function (d) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+  var ICON = {
+    b: I('<path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 6v3M4.900 10.400l1.800 1.800M19.100 10.400l-1.800 1.800"/>'),
+    l: I('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/>'),
+    d: I('<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/>'),
+    s: I('<path d="M12 7.500c-2-2-6-1.500-6 3 0 4 2.500 9 5 9 .8 0 .8-.4 1-.4s.2.4 1 .4c2.500 0 5-5 5-9 0-4.500-4-5-6-3zM12 7.500c0-2 1-3.500 3-3.500"/>'),
+    plus: I('<path d="M12 5v14M5 12h14"/>'), minus: I('<path d="M5 12h14"/>'), x: I('<path d="M6 6l12 12M18 6 6 18"/>'),
+    bowl: I('<path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.500 1-1.500 1-3M12 7c0-1.500 1-1.500 1-3M16 7c0-1.500 1-1.500 1-3"/>'),
+    sun: I('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>'),
+    moon: I('<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/>'),
+    auto: I('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
+    search: I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>')
+  };
   var MEALS = [
-    { id: 'b', name: 'Breakfast' }, { id: 'l', name: 'Lunch' },
-    { id: 'd', name: 'Dinner' },    { id: 's', name: 'Snacks' }
+    { id: 'b', name: 'Breakfast', share: 0.25, v: '--m-b' }, { id: 'l', name: 'Lunch', share: 0.35, v: '--m-l' },
+    { id: 'd', name: 'Dinner', share: 0.30, v: '--m-d' }, { id: 's', name: 'Snacks', share: 0.10, v: '--m-s' }
   ];
   var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- storage ----------
+  // ---------- state ----------
   var state = { goal: 2000, days: {} };
   try { var raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.days) state = raw; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var current = iso(new Date()), freshId = null;
 
-  // ---------- dates ----------
+  // ---------- helpers ----------
   function iso(d) { var m = d.getMonth() + 1, day = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day; }
   function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  var current = iso(new Date());
   function shift(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
   function entriesOf(day) { return state.days[day] || []; }
   function total(day) { return entriesOf(day).reduce(function (a, e) { return a + e.kcal; }, 0); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function fmtServ(n) { return (Math.round(n * 100) / 100).toString(); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function mealOf(id) { return MEALS.filter(function (m) { return m.id === id; })[0]; }
+  function perServing(e) { return e.per || e.kcal / (e.serv || 1); }
+  function defaultMeal() { var h = new Date().getHours(); return h < 11 ? 'b' : h < 16 ? 'l' : 'd'; }
+  function streak() {
+    var d = iso(new Date()), n = 0;
+    if (!total(d)) d = shift(d, -1);
+    while (total(d) && n < 3650) { n++; d = shift(d, -1); }
+    return n;
+  }
+  function tween(el, to) {
+    var from = +el.dataset.v || 0; el.dataset.v = to;
+    if (reduce || from === to) { el.textContent = to; return; }
+    var t0 = performance.now(), dur = 550;
+    (function step(t) {
+      var p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  // ---------- recipes (live from Kitchen Atlas) ----------
+  var recipes = [], byId = {}, recipesState = 'idle';
+  function setRecipes(list) {
+    recipes = list.map(function (r) { r.hay = (r.n + ' ' + r.c + ' ' + (r.k || '') + ' ' + (r.i || []).join(' ')).toLowerCase(); return r; });
+    byId = {}; recipes.forEach(function (r) { byId[r.id] = r; });
+  }
+  try { var cached = JSON.parse(localStorage.getItem(RKEY)); if (cached && cached.length) setRecipes(cached); } catch (e) {}
+  function loadRecipes() {
+    if (recipesState === 'loading') return;
+    recipesState = 'loading';
+    fetch(ATLAS + 'recipes.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      setRecipes(d); recipesState = 'ok';
+      try { localStorage.setItem(RKEY, JSON.stringify(d.map(function (r) { return { id: r.id, n: r.n, c: r.c, e: r.e, m: r.m, k: r.k, i: r.i }; }))); } catch (e) {}
+      render(); if (dlg.open) drawDishes(true);
+    }).catch(function () { recipesState = 'fail'; if (dlg.open) drawDishes(true); });
+  }
+  window.addEventListener('load', function () {
+    var s = document.querySelector('script[src*="art.js"]');
+    if (window.KAArt) render(); else if (s) s.addEventListener('load', function () { render(); if (dlg.open) drawDishes(true); });
+    setTimeout(function () { if (window.KAArt) { render(); if (dlg.open) drawDishes(true); } }, 800);
+  });
+  function art(r) { try { return window.KAArt && r ? window.KAArt(r) : ''; } catch (e) { return ''; } }
 
   // ---------- render ----------
   function render() {
+    var eaten = total(current), goal = state.goal, left = goal - eaten, over = left < 0;
+    var today = iso(new Date()), hr = new Date().getHours();
+    $('hello').textContent = current === today ? (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') : current < today ? 'Looking back' : 'Planning ahead';
+    $('dlong').textContent = parse(current).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    $('todayBtn').hidden = current === today;
     $('date').value = current;
-    var eaten = total(current), goal = state.goal, left = goal - eaten;
-    $('goal').value = goal;
-    $('eatenBig').textContent = eaten;
-    $('sGoal').textContent = goal;
-    $('sEaten').textContent = eaten;
-    $('sLeft').textContent = Math.abs(left);
-    $('sLeftLbl').textContent = left >= 0 ? 'Left' : 'Over';
-    $('sLeftBox').className = 'stat' + (left < 0 ? ' over' : '');
-    var pct = Math.min(eaten / goal, 1), C = 351.86, arc = $('arc');
-    arc.style.strokeDashoffset = C * (1 - pct);
-    arc.style.stroke = left < 0 ? 'var(--over)' : 'var(--accent)';
+    $('hero').classList.toggle('over', over);
+    tween($('leftBig'), Math.abs(left));
+    $('leftLbl').textContent = over ? 'kcal over' : 'kcal left';
+    tween($('tGoal'), goal); tween($('tEaten'), eaten);
+    $('tCount').textContent = entriesOf(current).length;
+    $('arc').style.strokeDashoffset = 527.79 * (1 - Math.min(eaten / goal, 1));
+    $('msg').textContent = !eaten ? 'Nothing logged yet. Add your first meal to get started.' :
+      over ? 'You are ' + (eaten - goal) + ' kcal over your goal today.' :
+      left <= goal * 0.1 ? 'Almost there, just ' + left + ' kcal to go.' : 'You have ' + left + ' kcal left for the day.';
 
-    var html = '';
-    MEALS.forEach(function (m) {
+    // split bar
+    var sums = MEALS.map(function (m) { return entriesOf(current).filter(function (e) { return e.meal === m.id; }).reduce(function (a, e) { return a + e.kcal; }, 0); });
+    $('splitbar').innerHTML = eaten ? MEALS.map(function (m, i) { return sums[i] ? '<i class="' + 'm-' + m.id + '" style="flex-grow:' + sums[i] + '"></i>' : ''; }).join('') : '';
+    $('legend').innerHTML = MEALS.map(function (m, i) { return '<span><i class="m-' + m.id + '"></i>' + m.name + ' ' + sums[i] + '</span>'; }).join('');
+
+    // minibar
+    $('mbNum').textContent = Math.abs(left) + (over ? ' kcal over' : ' kcal left');
+    $('mbSub').textContent = eaten + ' of ' + goal + ' kcal';
+    $('mbBar').style.width = Math.min(eaten / goal * 100, 100) + '%';
+    $('minibar').classList.toggle('over', over);
+
+    // meals
+    var yest = shift(current, -1);
+    $('meals').innerHTML = MEALS.map(function (m, i) {
       var list = entriesOf(current).filter(function (e) { return e.meal === m.id; });
-      var sum = list.reduce(function (a, e) { return a + e.kcal; }, 0);
-      html += '<section class="card meal"><h2>' + m.name + '<span class="tot">' + sum + ' kcal</span></h2>';
+      var target = Math.round(goal * m.share), pct = Math.min(sums[i] / target * 100, 100);
+      var canCopy = !list.length && entriesOf(yest).some(function (e) { return e.meal === m.id; });
+      var h = '<section class="card meal" style="--c:var(' + m.v + ')"><div class="meal-head"><span class="m-ic">' + ICON[m.id] + '</span>' +
+        '<div class="grow"><h2>' + m.name + '</h2><span class="sugg">Suggested about ' + target + ' kcal</span></div>' +
+        '<div class="sum">' + sums[i] + '<small>kcal</small></div></div>' +
+        '<div class="mbar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>';
       if (list.length) {
-        html += '<ul class="entries">' + list.map(function (e) {
-          var nm = e.rid ? '<a href="' + ATLAS + '#recipe-' + e.rid + '" target="_blank" rel="noopener">' + esc(e.name) + '</a>' : esc(e.name);
-          var sub = e.serv && e.serv !== 1 ? '<small>' + fmtServ(e.serv) + ' servings</small>' : '';
-          return '<li><div class="name">' + nm + sub + '</div><span class="kc">' + e.kcal + '</span>' +
-                 '<button class="x" data-del="' + e.id + '" aria-label="Remove ' + esc(e.name) + '">✕</button></li>';
-        }).join('') + '</ul>';
+        h += '<ul class="entries">' + list.map(entryHTML).join('') + '</ul>';
       } else {
-        html += '<p class="empty">Nothing logged yet.</p>';
+        h += '<div class="empty"><span>Nothing here yet.</span>' + (canCopy ? '<button class="linkbtn" data-copy="' + m.id + '">Copy from yesterday</button>' : '') + '</div>';
       }
-      html += '<button class="add" data-meal="' + m.id + '">+ Add food</button></section>';
-    });
-    $('meals').innerHTML = html;
+      return h + '<div class="addrow"><button class="add" data-meal="' + m.id + '">' + ICON.plus + 'Add food</button></div></section>';
+    }).join('');
+    freshId = null;
     renderWeek();
   }
 
+  function entryHTML(e) {
+    var r = e.rid && byId[e.rid], svg = r ? art(r) : '';
+    var th = '<div class="thumb">' + (svg || ICON.bowl) + '</div>';
+    var name = e.rid ? '<a class="e-name" href="' + ATLAS + '#recipe-' + e.rid + '" target="_blank" rel="noopener">' + esc(e.name) + '</a>' : '<span class="e-name">' + esc(e.name) + '</span>';
+    var sub = e.rid ? '<span class="stepper"><button data-sv="-" data-id="' + e.id + '" aria-label="Fewer servings">' + ICON.minus + '</button><output>' + fmt(e.serv || 1) + ' serv.</output><button data-sv="+" data-id="' + e.id + '" aria-label="More servings">' + ICON.plus + '</button></span>' : '<span>Custom food</span>';
+    return '<li class="entry' + (e.id === freshId ? ' new' : '') + '">' + th + '<div class="e-main">' + name + '<div class="e-sub">' + sub + '</div></div>' +
+      '<div class="e-kcal"><b>' + e.kcal + '</b><span>kcal</span></div>' +
+      '<button class="icon-btn" data-del="' + e.id + '" aria-label="Remove ' + esc(e.name) + '">' + ICON.x + '</button></li>';
+  }
+
   function renderWeek() {
-    var days = [], max = state.goal, sum = 0, logged = 0, i;
-    for (i = 6; i >= 0; i--) { var d = shift(current, -i); var t = total(d); days.push({ d: d, t: t }); if (t > max) max = t; if (t) { sum += t; logged++; } }
+    var days = [], max = state.goal * 1.15, sum = 0, logged = 0, i;
+    for (i = 6; i >= 0; i--) { var d = shift(current, -i), t = total(d); days.push({ d: d, t: t }); if (t > max) max = t; if (t) { sum += t; logged++; } }
     var names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    $('week').innerHTML = days.map(function (x) {
-      var h = Math.round(x.t / max * 84);
-      return '<button class="col' + (x.d === current ? ' today' : '') + '" data-day="' + x.d + '" aria-label="' + x.d + ': ' + x.t + ' kcal">' +
-             '<span>' + (x.t || '') + '</span><div class="bar' + (x.t > state.goal ? ' over' : '') + '" style="height:' + h + 'px"></div>' +
-             '<span>' + names[parse(x.d).getDay()] + '</span></button>';
+    var ratio = state.goal / max;
+    var html = '<div class="goal-line" style="bottom:calc(30px + (100% - 30px) * ' + ratio.toFixed(4) + ')"><span>goal ' + state.goal + '</span></div>';
+    html += days.map(function (x) {
+      var dt = parse(x.d), h = x.t ? Math.max(x.t / max * 100, 3) : 0;
+      return '<button class="col' + (x.d === current ? ' sel' : '') + '" data-day="' + x.d + '" aria-label="' + dt.toDateString() + ': ' + x.t + ' kcal" title="' + x.t + ' kcal">' +
+        '<span class="plot"><span class="bar' + (x.t > state.goal ? ' over' : '') + (x.t ? '' : ' zero') + '" style="height:' + (x.t ? h + '%' : '4px') + '">' + (x.t ? '<em>' + x.t + '</em>' : '') + '</span></span>' +
+        '<span class="dl"><span>' + names[dt.getDay()] + '</span><b>' + dt.getDate() + '</b></span></button>';
     }).join('');
-    $('avg').textContent = logged ? 'Average on days with food logged: ' + Math.round(sum / logged) + ' kcal (goal ' + state.goal + ').' : 'Log some food to see your week.';
+    $('chart').innerHTML = html;
+    $('wAvg').textContent = logged ? Math.round(sum / logged) + ' kcal' : '–';
+    $('avg').textContent = logged ? logged + ' of 7 days logged' : 'No data yet';
+    $('wStreak').textContent = streak();
   }
 
   // ---------- actions ----------
-  var activeMeal = 'b';
-  function addEntry(e) {
-    e.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    e.meal = activeMeal;
-    (state.days[current] = state.days[current] || []).push(e);
-    save(); render();
+  var toastTimer;
+  function toast(msg, undo) {
+    $('toastMsg').textContent = msg;
+    var u = $('toastUndo'); u.hidden = !undo; u.onclick = function () { undo(); hideToast(); };
+    $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 5000);
   }
+  function hideToast() { $('toast').classList.remove('show'); }
+
+  function addEntry(e, meal) {
+    e.id = uid(); e.meal = meal;
+    (state.days[current] = state.days[current] || []).push(e);
+    freshId = e.id; save(); render();
+    toast('Added ' + e.name + ' to ' + mealOf(meal).name.toLowerCase(), function () { removeEntry(e.id, true); });
+  }
+  function removeEntry(id, silent) {
+    var list = entriesOf(current), e = list.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    state.days[current] = list.filter(function (x) { return x.id !== id; });
+    if (!state.days[current].length) delete state.days[current];
+    save(); render();
+    if (!silent) toast('Removed ' + e.name, function () { (state.days[current] = state.days[current] || []).push(e); save(); render(); });
+  }
+
   $('meals').addEventListener('click', function (ev) {
-    var del = ev.target.closest('[data-del]');
-    if (del) {
-      state.days[current] = entriesOf(current).filter(function (e) { return e.id !== del.dataset.del; });
-      if (!state.days[current].length) delete state.days[current];
-      save(); render(); return;
+    var t;
+    if ((t = ev.target.closest('[data-del]'))) return removeEntry(t.dataset.del);
+    if ((t = ev.target.closest('[data-sv]'))) {
+      var e = entriesOf(current).filter(function (x) { return x.id === t.dataset.id; })[0]; if (!e) return;
+      var per = perServing(e), s = (e.serv || 1) + (t.dataset.sv === '+' ? 0.5 : -0.5);
+      s = Math.max(0.5, Math.min(20, s)); e.per = per; e.serv = s; e.kcal = Math.round(per * s); save(); render(); return;
     }
-    var add = ev.target.closest('[data-meal]');
-    if (add) openDialog(add.dataset.meal);
+    if ((t = ev.target.closest('[data-copy]'))) {
+      var m = t.dataset.copy;
+      entriesOf(shift(current, -1)).filter(function (x) { return x.meal === m; }).forEach(function (x) { var c = JSON.parse(JSON.stringify(x)); c.id = uid(); (state.days[current] = state.days[current] || []).push(c); });
+      save(); render(); toast('Copied ' + mealOf(m).name.toLowerCase() + ' from yesterday'); return;
+    }
+    if ((t = ev.target.closest('[data-meal]'))) openDialog(t.dataset.meal);
   });
-  $('week').addEventListener('click', function (ev) { var c = ev.target.closest('[data-day]'); if (c) { current = c.dataset.day; render(); } });
+  $('chart').addEventListener('click', function (ev) { var c = ev.target.closest('[data-day]'); if (c) { current = c.dataset.day; render(); } });
   $('prev').onclick = function () { current = shift(current, -1); render(); };
   $('next').onclick = function () { current = shift(current, 1); render(); };
+  $('todayBtn').onclick = function () { current = iso(new Date()); render(); };
+  $('pick').onclick = function () { var d = $('date'); if (d.showPicker) { try { d.showPicker(); return; } catch (e) {} } d.style.cssText = 'position:static;opacity:1;pointer-events:auto;width:auto;height:auto'; d.focus(); };
   $('date').onchange = function () { if (this.value) { current = this.value; render(); } };
-  $('goal').onchange = function () {
-    var v = Math.round(+this.value);
-    if (v >= 500 && v <= 10000) { state.goal = v; save(); }
-    render();
-  };
+  $('mbAdd').onclick = function () { openDialog(defaultMeal()); };
+  window.addEventListener('scroll', function () {
+    var r = $('hero').getBoundingClientRect(), show = r.bottom < 0;
+    var mb = $('minibar'); mb.classList.toggle('show', show); mb.setAttribute('aria-hidden', !show); $('mbAdd').tabIndex = show ? 0 : -1;
+  }, { passive: true });
+
   $('export').onclick = function () {
     var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'calorie-log.json'; a.click();
@@ -280,76 +643,149 @@ dialog::backdrop { background:rgba(0,0,0,.5); }
     if (confirm('Delete your whole calorie log and goal from this browser? This cannot be undone.')) { state = { goal: 2000, days: {} }; save(); render(); }
   };
 
+  // ---------- theme ----------
+  var themes = ['auto', 'light', 'dark'], themePref = 'auto';
+  try { themePref = localStorage.getItem(TKEY) || 'auto'; } catch (e) {}
+  function applyTheme() {
+    if (themePref === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', themePref);
+    $('themeIcon').innerHTML = ICON[themePref === 'auto' ? 'auto' : themePref === 'light' ? 'sun' : 'moon'];
+    $('themeLbl').textContent = themePref[0].toUpperCase() + themePref.slice(1);
+    $('theme').setAttribute('aria-label', 'Theme: ' + themePref);
+  }
+  $('theme').onclick = function () { themePref = themes[(themes.indexOf(themePref) + 1) % 3]; try { localStorage.setItem(TKEY, themePref); } catch (e) {} applyTheme(); };
+  applyTheme();
+
+  // ---------- goal dialog ----------
+  var goalDlg = $('goalDlg');
+  $('presets').innerHTML = [1500, 1800, 2000, 2200, 2500, 3000].map(function (g) { return '<button type="button" class="chip" data-g="' + g + '">' + g + '</button>'; }).join('');
+  $('goalBtn').onclick = function () { $('goalIn').value = state.goal; syncPresets(); goalDlg.showModal(); $('goalIn').select(); };
+  function syncPresets() { [].forEach.call($('presets').children, function (b) { b.setAttribute('aria-pressed', +b.dataset.g === +$('goalIn').value); }); }
+  $('presets').onclick = function (ev) { var b = ev.target.closest('[data-g]'); if (b) { $('goalIn').value = b.dataset.g; syncPresets(); } };
+  $('goalIn').oninput = syncPresets;
+  $('goalCancel').onclick = function () { goalDlg.close(); };
+  $('goalForm').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var v = Math.round(+$('goalIn').value);
+    if (v >= 500 && v <= 10000) { state.goal = v; save(); render(); goalDlg.close(); toast('Daily goal set to ' + v + ' kcal'); }
+  });
+  goalDlg.addEventListener('click', function (e) { if (e.target === goalDlg) goalDlg.close(); });
+
   // ---------- add dialog ----------
-  var dlg = $('dlg'), recipes = null, loading = false;
+  var dlg = $('dlg'), activeMeal = 'b', serv = 1, fMeal = 'all', fCal = 0, shown = 36, recents = [];
   function openDialog(meal) {
-    activeMeal = meal;
-    $('dlgTitle').textContent = 'Add to ' + MEALS.filter(function (m) { return m.id === meal; })[0].name.toLowerCase();
-    $('q').value = ''; $('serv').value = 1;
-    showTab('A');
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-    loadRecipes();
-    drawResults();
-    $('q').focus();
+    activeMeal = meal; var m = mealOf(meal);
+    $('dlgMeal').textContent = m.name.toLowerCase(); $('dlgTitle').style.setProperty('--c', 'var(' + m.v + ')');
+    $('q').value = ''; serv = 1; $('servOut').textContent = '1'; fMeal = meal === 's' ? 'all' : meal; fCal = meal === 's' ? 300 : 0; shown = 36;
+    $('sort').value = 'rel';
+    buildRecents(); showTab('D'); drawFilters();
+    dlg.showModal(); loadRecipes(); drawDishes(true);
+    if (window.matchMedia('(hover:hover)').matches) $('q').focus();
   }
   $('dclose').onclick = function () { dlg.close(); };
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   function showTab(t) {
-    $('tabA').setAttribute('aria-pressed', t === 'A'); $('tabC').setAttribute('aria-pressed', t === 'C');
-    $('paneA').hidden = t !== 'A'; $('paneC').hidden = t !== 'C';
-    if (t === 'C') $('cName').focus();
+    ['D', 'R', 'C'].forEach(function (k) { $('tab' + k).setAttribute('aria-selected', k === t); $('pane' + k).hidden = k !== t; });
+    if (t === 'R') drawRecents();
+    if (t === 'C') { drawQuick(); }
   }
-  $('tabA').onclick = function () { showTab('A'); };
-  $('tabC').onclick = function () { showTab('C'); };
+  $('tabD').onclick = function () { showTab('D'); }; $('tabR').onclick = function () { showTab('R'); }; $('tabC').onclick = function () { showTab('C'); };
 
-  function loadRecipes() {
-    if (recipes || loading) return;
-    loading = true; $('aStatus').textContent = 'Loading dishes from Kitchen Atlas…';
-    var urls = [ATLAS + 'recipes.json'];
-    (function tryNext(i) {
-      if (i >= urls.length) { loading = false; $('aStatus').textContent = 'Could not reach Kitchen Atlas. Check your connection, or use the Custom food tab.'; return; }
-      fetch(urls[i]).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-        recipes = d.map(function (r) { return { id: r.id, n: r.n, c: r.c, e: r.e, hay: (r.n + ' ' + r.c + ' ' + (r.k || '') + ' ' + (r.i || []).join(' ')).toLowerCase() }; });
-        loading = false; drawResults();
-      }).catch(function () { tryNext(i + 1); });
-    })(0);
+  function drawFilters() {
+    var mealChips = [['all', 'All meals'], ['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
+    var calChips = [[0, 'Any calories'], [300, 'Up to 300'], [500, 'Up to 500'], [700, 'Up to 700']];
+    $('filters').innerHTML = mealChips.map(function (c) { return '<button type="button" class="chip" data-fm="' + c[0] + '" aria-pressed="' + (fMeal === c[0]) + '">' + c[1] + '</button>'; }).join('') +
+      '<span class="sep"></span>' + calChips.map(function (c) { return '<button type="button" class="chip" data-fc="' + c[0] + '" aria-pressed="' + (fCal === c[0]) + '">' + c[1] + '</button>'; }).join('');
   }
+  $('filters').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.chip'); if (!b) return;
+    if (b.dataset.fm !== undefined) fMeal = b.dataset.fm; else fCal = +b.dataset.fc;
+    shown = 36; drawFilters(); drawDishes(true);
+  });
+  $('q').oninput = function () { shown = 36; drawDishes(true); };
+  $('sort').onchange = function () { shown = 36; drawDishes(true); };
+  $('servStep').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-st]'); if (!b) return;
+    serv = Math.max(0.5, Math.min(10, serv + (b.dataset.st === '+' ? 0.5 : -0.5))); $('servOut').textContent = fmt(serv); drawDishes(false);
+  });
 
-  function drawResults() {
-    var ul = $('results');
-    if (!recipes) { ul.innerHTML = ''; return; }
-    var q = $('q').value.trim().toLowerCase();
-    var terms = q.split(/\s+/).filter(Boolean), pos = [], neg = [];
+  function drawDishes(reset) {
+    var ul = $('dishes'), st = $('aStatus');
+    if (!recipes.length) {
+      ul.innerHTML = ''; $('more').hidden = true;
+      st.textContent = recipesState === 'fail' ? 'Could not reach Kitchen Atlas. Check your connection, or use the Custom tab.' : 'Loading dishes from Kitchen Atlas…';
+      return;
+    }
+    var terms = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), pos = [], neg = [];
     terms.forEach(function (t) { if (t.charAt(0) === '-' && t.length > 1) neg.push(t.slice(1)); else pos.push(t); });
     var out = recipes.filter(function (r) {
+      if (fMeal !== 'all' && (r.m || '').indexOf(fMeal) < 0) return false;
+      if (fCal && r.e > fCal) return false;
       return pos.every(function (t) { return r.hay.indexOf(t) > -1; }) && !neg.some(function (t) { return r.hay.indexOf(t) > -1; });
     });
-    if (q) out.sort(function (a, b) { return (b.n.toLowerCase().indexOf(pos[0] || '') === 0) - (a.n.toLowerCase().indexOf(pos[0] || '') === 0); });
-    var shown = out.slice(0, 40);
-    $('aStatus').textContent = out.length + ' dish' + (out.length === 1 ? '' : 'es') + (out.length > 40 ? ' (showing 40, type to narrow down)' : '') + '. Calories are for 1 serving.';
-    ul.innerHTML = shown.map(function (r) {
-      return '<li><div class="n">' + esc(r.n) + '<small>' + esc(r.c) + '</small></div><span class="kc">' + r.e + ' kcal</span>' +
-             '<button class="btn small" data-rid="' + r.id + '">Add</button></li>';
+    var so = $('sort').value;
+    if (so === 'lo') out.sort(function (a, b) { return a.e - b.e; });
+    else if (so === 'hi') out.sort(function (a, b) { return b.e - a.e; });
+    else if (pos.length) out.sort(function (a, b) { return (b.n.toLowerCase().indexOf(pos[0]) === 0) - (a.n.toLowerCase().indexOf(pos[0]) === 0); });
+    st.textContent = out.length + ' dish' + (out.length === 1 ? '' : 'es') + ' · calories shown for ' + fmt(serv) + ' serving' + (serv === 1 ? '' : 's') + ' · tip: put a minus before a word to leave it out';
+    if (!out.length) { ul.innerHTML = '<li class="nores" style="grid-column:1/-1">No dishes match. Try fewer words or clear a filter, or add it on the Custom tab.</li>'; $('more').hidden = true; return; }
+    ul.innerHTML = out.slice(0, shown).map(function (r) {
+      return '<li class="dish"><button type="button" data-rid="' + r.id + '"><span class="dish-art">' + art(r) + '</span>' +
+        '<span class="dish-info"><b>' + esc(r.n) + '</b><small>' + esc(r.c) + '</small></span>' +
+        '<span class="dish-foot"><span class="kpill">' + Math.round(r.e * serv) + ' kcal</span><span class="plus">' + ICON.plus + '</span></span></button></li>';
     }).join('');
+    $('more').hidden = out.length <= shown;
+    if (reset) $('dishes').closest('.sheet-body').scrollTop = 0;
   }
-  $('q').oninput = drawResults;
-  $('results').addEventListener('click', function (ev) {
+  $('more').onclick = function () { shown += 36; drawDishes(false); };
+  $('dishes').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-rid]'); if (!b) return;
-    var r = recipes.filter(function (x) { return x.id === +b.dataset.rid; })[0];
-    var s = Math.max(0.25, Math.min(20, +$('serv').value || 1));
-    addEntry({ rid: r.id, name: r.n, serv: s, kcal: Math.round(r.e * s) });
+    var r = byId[b.dataset.rid];
+    addEntry({ rid: r.id, name: r.n, serv: serv, per: r.e, kcal: Math.round(r.e * serv) }, activeMeal);
     dlg.close();
   });
-  $('paneC').addEventListener('submit', function (ev) {
+
+  function buildRecents() {
+    var seen = {}, out = [], days = Object.keys(state.days).sort().reverse();
+    days.forEach(function (d) {
+      state.days[d].slice().reverse().forEach(function (e) {
+        var k = e.rid ? 'r' + e.rid : 'c' + e.name.toLowerCase();
+        if (seen[k] || out.length >= 16) return; seen[k] = 1; out.push(e);
+      });
+    });
+    recents = out;
+  }
+  function drawRecents() {
+    var ul = $('rlist');
+    if (!recents.length) { ul.innerHTML = '<li class="nores">Foods you log will show up here so you can add them again with one tap.</li>'; return; }
+    ul.innerHTML = recents.map(function (e, i) {
+      var r = e.rid && byId[e.rid], svg = r ? art(r) : '';
+      var k = e.rid ? Math.round(perServing(e)) : e.kcal;
+      return '<li><button type="button" data-ri="' + i + '"><span class="thumb">' + (svg || ICON.bowl) + '</span><span class="rn">' + esc(e.name) + '<small>' + (e.rid ? '1 serving' : 'Custom food') + '</small></span><span class="kpill">' + k + ' kcal</span><span class="plus">' + ICON.plus + '</span></button></li>';
+    }).join('');
+  }
+  $('rlist').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-ri]'); if (!b) return;
+    var e = recents[+b.dataset.ri];
+    addEntry(e.rid ? { rid: e.rid, name: e.name, serv: 1, per: perServing(e), kcal: Math.round(perServing(e)) } : { name: e.name, kcal: e.kcal }, activeMeal);
+    dlg.close();
+  });
+
+  var QUICK = [['Apple', 95], ['Banana', 105], ['Boiled egg', 78], ['Slice of bread', 80], ['Greek yogurt', 120], ['Coffee with milk', 40], ['Handful of nuts', 170], ['Chocolate square', 55]];
+  function drawQuick() {
+    $('quick').innerHTML = '<h4>Quick add</h4>' + QUICK.map(function (q, i) { return '<button type="button" class="chip" data-q="' + i + '">' + q[0] + ' · ' + q[1] + '</button>'; }).join('');
+  }
+  $('quick').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-q]'); if (!b) return;
+    var q = QUICK[+b.dataset.q]; addEntry({ name: q[0], kcal: q[1] }, activeMeal); dlg.close();
+  });
+  $('cForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var name = $('cName').value.trim(), k = Math.round(+$('cKcal').value);
     if (!name || !(k > 0)) return;
-    addEntry({ name: name, kcal: k });
-    $('cName').value = ''; $('cKcal').value = '';
-    dlg.close();
+    addEntry({ name: name, kcal: k }, activeMeal); $('cName').value = ''; $('cKcal').value = ''; dlg.close();
   });
 
   render();
+  loadRecipes();
 })();
 </script>
 </body>
